@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aistem.org/schema/dmg_schema.json",
+  "title": "Disease Model Graph (DMG) Schema v0.1",
+  "description": "A disease-agnostic, computable representation of the developmental and protocol knowledge required to plan, build, and validate hiPSC-based disease models. A DMG is a typed property graph: nodes describe biological/experimental entities; edges describe developmental transitions and constraints. Every node and edge carries explicit evidence provenance and a confidence value so that a planner can reason over what is supported, prohibited, or uncertain.",
+  "type": "object",
+  "required": ["dmg_version", "metadata", "nodes", "edges"],
+  "additionalProperties": false,
+  "properties": {
+    "dmg_version": { "type": "string", "const": "0.1" },
+    "metadata": {
+      "type": "object",
+      "required": ["graph_id", "title", "disease_context", "created"],
+      "additionalProperties": true,
+      "properties": {
+        "graph_id": { "type": "string" },
+        "title": { "type": "string" },
+        "disease_context": { "type": "string", "description": "Free-text disease/system this graph instance covers, e.g. 'C9orf72 ALS neuroinflammation'." },
+        "lineage_scope": { "type": "array", "items": { "type": "string" } },
+        "created": { "type": "string", "format": "date" },
+        "curators": { "type": "array", "items": { "type": "string" } },
+        "notes": { "type": "string" }
+      }
+    },
+    "references": {
+      "type": "object",
+      "description": "Citation registry. Keys are short citation ids (e.g. 'sonustun2025') referenced from every node/edge evidence array.",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["pmid"],
+        "additionalProperties": true,
+        "properties": {
+          "pmid": { "type": "string" },
+          "doi": { "type": "string" },
+          "title": { "type": "string" },
+          "first_author": { "type": "string" },
+          "year": { "type": "integer" },
+          "journal": { "type": "string" },
+          "type": { "type": "string", "enum": ["protocol", "primary", "review", "dataset", "internal"] }
+        }
+      }
+    },
+    "nodes": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/node" }
+    },
+    "edges": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/edge" }
+    }
+  },
+  "$defs": {
+    "evidence": {
+      "type": "array",
+      "description": "List of citation ids (keys into references) OR an empty array. An empty array denotes an unsupported/asserted element and is flagged by the validator.",
+      "items": { "type": "string" }
+    },
+    "confidence": {
+      "type": "string",
+      "enum": ["high", "medium", "low", "conflicting", "unsupported"],
+      "description": "Curator/planner confidence. 'conflicting' means literature disagrees; 'unsupported' means asserted without evidence and should trigger abstention in the planner."
+    },
+    "node": {
+      "type": "object",
+      "required": ["id", "type", "label", "evidence", "confidence"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+        "type": {
+          "type": "string",
+          "enum": ["CellState", "SignalingInput", "ProtocolAction", "Perturbation", "Assay", "ValidationMilestone"]
+        },
+        "label": { "type": "string" },
+        "evidence": { "$ref": "#/$defs/evidence" },
+        "confidence": { "$ref": "#/$defs/confidence" },
+        "attributes": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "Type-specific fields. Recommended keys per type: CellState {cell_ontology, markers_positive, markers_negative, lineage, developmental_stage, maturity_level}; SignalingInput {pathway, direction, agent}; ProtocolAction {action_class, reagents, dose, medium}; Perturbation {perturbation_class, gene, genotype, expected_effect}; Assay {modality, readout, fidelity_dimension}; ValidationMilestone {acceptance_criteria, fidelity_dimension}.",
+          "properties": {
+            "cell_ontology": { "type": "string" },
+            "markers_positive": { "type": "array", "items": { "type": "string" } },
+            "markers_negative": { "type": "array", "items": { "type": "string" } },
+            "lineage": { "type": "string" },
+            "developmental_stage": { "type": "string" },
+            "maturity_level": { "type": "string", "enum": ["progenitor", "immature", "maturing", "mature", "aged", "not_applicable"] },
+            "pathway": { "type": "string" },
+            "direction": { "type": "string", "enum": ["activate", "inhibit", "modulate"] },
+            "agent": { "type": "string" },
+            "action_class": { "type": "string" },
+            "perturbation_class": { "type": "string" },
+            "gene": { "type": "string" },
+            "genotype": { "type": "string" },
+            "expected_effect": { "type": "string" },
+            "modality": { "type": "string", "enum": ["imaging", "bulk_transcriptomics", "single_cell_transcriptomics", "functional", "biochemical", "multimodal"] },
+            "readout": { "type": "string" },
+            "fidelity_dimension": {
+              "type": "string",
+              "enum": ["cell_identity", "composition", "maturity", "pathway_activity", "disease_program", "morphology", "function", "uncertainty"]
+            },
+            "acceptance_criteria": { "type": "string" }
+          }
+        }
+      }
+    },
+    "edge": {
+      "type": "object",
+      "required": ["id", "type", "source", "target", "evidence", "confidence"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+        "type": {
+          "type": "string",
+          "enum": ["transition", "requires_signal", "requires_action", "perturbs", "validated_by", "assesses", "incompatible_with"],
+          "description": "transition: CellState->CellState developmental step. requires_signal/requires_action: transition depends on a SignalingInput/ProtocolAction. perturbs: Perturbation->CellState/transition. validated_by: CellState->Assay/ValidationMilestone. assesses: Assay->ValidationMilestone. incompatible_with: mutually exclusive conditions."
+        },
+        "source": { "type": "string" },
+        "target": { "type": "string" },
+        "evidence": { "$ref": "#/$defs/evidence" },
+        "confidence": { "$ref": "#/$defs/confidence" },
+        "attributes": {
+          "type": "object",
+          "additionalProperties": true,
+          "properties": {
+            "permitted": { "type": "boolean", "description": "For transition/incompatible_with edges: true = biologically permitted, false = prohibited. Prohibited edges let the planner reject invalid plans." },
+            "temporal_window_days": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "min": { "type": "number" },
+                "max": { "type": "number" }
+              },
+              "description": "Permitted duration/timing window for the transition, in days."
+            },
+            "ordering_constraint": { "type": "string", "description": "e.g. 'must_precede:mn_progenitor' or 'must_follow:neural_induction'." },
+            "required_signal_ids": { "type": "array", "items": { "type": "string" } },
+            "required_action_ids": { "type": "array", "items": { "type": "string" } },
+            "rationale": { "type": "string" }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "graph_id": "als_c9_neuroinflammation_v0_1",
+  "schema_validation_passed": true,
+  "schema_messages": [],
+  "structural_errors": [],
+  "structural_warnings": [],
+  "coverage_stats": {
+    "n_nodes": 41,
+    "n_edges": 40,
+    "node_type_counts": {
+      "CellState": 11,
+      "SignalingInput": 8,
+      "ProtocolAction": 9,
+      "Perturbation": 2,
+      "Assay": 6,
+      "ValidationMilestone": 5
+    },
+    "edge_type_counts": {
+      "transition": 17,
+      "incompatible_with": 1,
+      "requires_signal": 7,
+      "perturbs": 4,
+      "validated_by": 5,
+      "assesses": 6
+    },
+    "evidence_provenance_rate": 1.0,
+    "elements_with_evidence": 81,
+    "elements_total": 81,
+    "transitions_total": 17,
+    "transitions_permitted": 13,
+    "transitions_prohibited": 4,
+    "transitions_with_temporal_window": 13,
+    "transitions_with_required_signal": 7,
+    "transitions_with_ordering_constraint": 3,
+    "temporal_constraint_capture_rate": 1.0,
+    "constraint_type_coverage": {
+      "cellular_and_developmental_states": true,
+      "permitted_transitions": true,
+      "prohibited_transitions": true,
+      "temporal_windows": true,
+      "ordering_constraints": true,
+      "signaling_inputs": true,
+      "protocol_actions": true,
+      "perturbations": true,
+      "assays": true,
+      "validation_milestones": true,
+      "evidence_provenance": true,
+      "incompatibility_constraints": true
+    },
+    "constraint_types_covered": "12/12",
+    "confidence_distribution": {
+      "high": 68,
+      "medium": 13
+    },
+    "fidelity_dimensions_represented": {
+      "composition": 2,
+      "cell_identity": 3,
+      "disease_program": 3,
+      "function": 2,
+      "maturity": 1
+    }
+  },
+  "permitted_ipsc_to_microtissue_paths": [
+    [
+      "ipsc",
+      "macrophage_precursor",
+      "ipsc_microglia",
+      "spinal_microtissue"
+    ],
+    [
+      "ipsc",
+      "nmp",
+      "mn_progenitor",
+      "spinal_mn",
+      "spinal_microtissue"
+    ],
+    [
+      "ipsc",
+      "neuroectoderm",
+      "astrocyte_progenitor",
+      "ipsc_astrocyte",
+      "spinal_microtissue"
+    ],
+    [
+      "ipsc",
+      "neuroectoderm",
+      "mn_progenitor",
+      "spinal_mn",
+      "spinal_microtissue"
+    ]
+  ]
+}
